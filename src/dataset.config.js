@@ -4,9 +4,9 @@ import exhibition from './minisite.json'
 // The whole declaration of this website: one of Sharing History's exhibitions, a website of its own. Its
 // pages, frame, menu and languages are its family's (`sharinghistoryMinisiteConfig`,
 // @museumwnf/viewer-layout/minisite). What is this site's own is minisite.json
-// (what legacy configured for it alone), its theme (theme/tokens.css) and its
-// legacy pictures (theme/assets/legacy/, SOURCES.json names where each was
-// taken from), written by inventory-app's scripts/minisites generators.
+// (its family and its partners' logos), its theme (theme/tokens.css) and its
+// pictures (theme/assets/legacy/, SOURCES.json names where each was taken
+// from). The menu's Historical Profiles come from the data package.
 
 // The pictures of the frame, as Vite builds and fingerprints them; the pages
 // name a file by its path under theme/assets/.

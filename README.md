@@ -34,7 +34,7 @@ and a new kind of product from
 
 This template ships as a real, working mini-site — Travelling's, the first of
 them, as it stood on 2026-10-29 — with the dataset-specific parts turned into
-placeholders and `TODO(dataset)` markers.
+placeholders.
 
 | Package | Role |
 | --- | --- |
@@ -53,16 +53,16 @@ checkout, with Docker. Each step is a script; nothing is copied by hand.
 
 ### 0. The exporter instance and the data package
 
-In `inventory-app`, from the legacy exhibition's number (`eId`) and English
-title, with the parent sharinghistory data package unpacked in `<parent>`:
+In `inventory-app`, from the exhibition's collection id in the Inventory and
+its English title:
 
 ```bash
-docker run --rm -v "${PWD}:/repo" -v "<parent>:/parent:ro" -w /repo node:24-alpine node scripts/minisites/sharinghistory-minisite.mjs <eId> --name "<English title>" --parent-package /parent --instances /repo/scripts/exporters/instances
+docker run --rm -v "${PWD}:/repo" -w /repo node:24-alpine node scripts/minisites/sharinghistory-minisite.mjs <collection id> --name "<English title>" --instances /repo/scripts/exporters/instances
 ```
 
 writes the exporter instance
 `scripts/exporters/instances/sharinghistory-<exhibition>.json` (the
-exhibition's collection, by the importer's own id). Merge it, then export and
+exhibition's collection). Merge it, then export and
 publish `@museumwnf/sharinghistory-<exhibition>-data` with the
 `sharinghistory` exporter (`--minisite sharinghistory-<exhibition>`;
 `scripts/exporters/instances/README.md`, "Mini-sites").
@@ -92,19 +92,14 @@ one of them survives.
 On that pull request's branch, run step 0's script again with
 `--site <the clone>`: it writes
 
-- `src/minisite.json` — what legacy configured for this exhibition alone: its
-  address and number, the parent site's country profiles its footer menu lists,
-  and where each partner logo leads on the parent site;
-- `theme/tokens.css` — the exhibition's styles (its row of
-  `sh_exhibitions_styles`, as legacy's `_styles.css.php` printed them);
-- `theme/assets/legacy/` — the frame's pictures and the exhibition's three
-  backgrounds (home page, introduction, exhibition pages), each byte for byte
-  the file legacy serves, and `SOURCES.json`, where each was taken from and its
-  hash;
+- `src/minisite.json` — the family and an empty list of partners' logos;
 - `README.md` — the site's own, in place of this one.
 
-Push them onto the pull request and enable auto-merge. Until they are there,
-the smoke test's "carries this exhibition's own settings" fails on purpose.
+The frame's pictures, the default backgrounds and the default tokens come
+with the template (`theme/assets/legacy/`, `theme/tokens.css`). The
+webdesigner then gives the site its own look and logos (below). The menu's
+Historical Profiles come from the data package. Push onto the pull request
+and enable auto-merge.
 
 **Proof:** `npm run test` and `npm run build` pass; the pull request merges
 and deploys to `https://museumwithnofrontiers.github.io/<slug>/`.
@@ -150,16 +145,22 @@ A text is **just text**, formatted with Markdown if you want (`**bold**`,
 
 ## Webdesigner — theming the website
 
-The website's look is legacy's exhibition frame, kept as it was:
+The website's look is its own, on the Sharing History frame:
 
-- `theme/tokens.css` — the exhibition's styles as `--sh-*` tokens: the
+- `theme/tokens.css` — the exhibition's colours as `--sh-*` tokens (the
+  template's defaults until changed): the
   colours of the header, the page, the footer, the two menus, the tooltips,
   the right-hand column and the titles over the three backgrounds.
   `node_modules/@museumwnf/viewer-layout/src/styles/minisite-sharinghistory.css`
   reads them, for every Sharing History mini-site. Change a value here;
-- `theme/assets/legacy/` — legacy's own pictures: the backgrounds of the home
-  page, the introduction and the exhibition pages, the MWNF logo, the title
-  band, the arrows and the small icons. `tests/assets.test.js` checks every
+- `theme/assets/legacy/` — the frame's pictures: the backgrounds of the home
+  page, the introduction and the exhibition pages (`home_bg.jpg`,
+  `intro_bg.jpg`, `exhibition_bg.jpg`), the MWNF logo, the title band, the
+  arrows and the small icons; the partners' logos under `logos/`, each listed
+  in `src/minisite.json` `logos` (`{ image, link, tip }`: the file, the page it
+  leads to — a partner's page on Sharing History is
+  `https://museumwithnofrontiers.github.io/sharinghistory/#/partner/<partner id>`
+  — and the tooltip). `tests/assets.test.js` checks every
   file against `SOURCES.json`, so a picture is replaced on purpose, with its
   entry;
 - `theme/overrides.css` — the escape hatch, empty until a need cannot be
@@ -180,7 +181,8 @@ request; styling changes are reviewed before they merge.
 
 - `src/dataset.config.js` is the whole declaration and needs no edit: the
   shell, the routes, the navigation and the exhibition's settings, read from
-  `src/minisite.json`. Sharing History's address is written there once, as
+  `src/minisite.json` and the data package (the menu's Historical Profiles,
+  `manifest.site.parent.profiles`). Sharing History's address is written there once, as
   `parent`; the header, the menus, the captions' "See Database entry" and the
   Related Content links lead there.
 - The pages, legacy's rules and the reading order are viewer-layout's
@@ -190,9 +192,6 @@ request; styling changes are reviewed before they merge.
   `showItem()`'s; a theme's overview is read before its subthemes. A page every
   Sharing History mini-site needs changed is a change there; see its README,
   "Mini-sites".
-- **Checking it against legacy.** Every page here has its legacy address
-  (`src/minisite.json`'s `legacy` and its siblings in `exhibitions/AWE/`), and
-  can be compared with it text by text and picture by picture.
 - CI (`.github/workflows/`) is a set of thin callers of
   [`viewer-workflows`](https://github.com/museumwithnofrontiers/viewer-workflows),
   pinned at an exact version. `@museumwnf` packages are deliberately not
